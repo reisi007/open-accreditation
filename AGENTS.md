@@ -174,9 +174,9 @@ print(f'{n:%Y-%m-%d %H:%M} UTC  jetzt={\"PEAK\" if p(n) else \"OFF\"}  naechste 
 
 ## 6. AI Operating Rules (STRICT)
 
-- **ESLint Auto-Fix Policy (STRICT):** Always use `npm run lint:fix` (= `eslint . --fix`) instead of plain
-  `npm run lint`. Auto-fix handles formatting and trivial rules — never fix those by hand. The plain `lint`
-  script (without `--fix`) is reserved for CI/PR checks only.
+- **ESLint Auto-Fix Policy (STRICT):** Always use `cd frontend && pnpm lint:fix` (= `eslint . --fix
+  --max-warnings 0`) instead of plain `pnpm lint`. Auto-fix handles formatting and trivial rules — never
+  fix those by hand. The plain `lint` script (without `--fix`) is reserved for CI/PR checks only.
 - **Test Debugging Transparency:** When analyzing test failure reports, explicitly document debugging
   progress and thought process before proposing a fix.
 - **Patching & File Modification (CRITICAL):**
@@ -262,72 +262,45 @@ zurückgegeben.
 **Visuelle Verifikation / UI-Review (Design-QA, STRICT):** Permanent verpflichtender Workflow nach jeder
 UI-Änderung (FE-Etappen, neue Seiten, Layout-/daisyUI-Anpassungen). Er ist **explizit getrennt** von den
 funktionalen Playwright-E2E-Tests: eigener Ordner `frontend/tests/screenshots/` (Route-Manifest =
-`tests/screenshots/ui-review.config.ts` — **nicht** im Frontend-Wurzelverzeichnis; Quelle der Wahrheit für
-Routes × States × Viewports; generischer Spec `ui-screenshots.spec.ts`, alle Tests mit Tag `@screenshot`),
-eigene Config `playwright.screenshots.config.ts` (Desktop Chrome 1920×950 + Mobile Chrome/Galaxy A55; fix
-2 Worker wegen Backend-Login-Throttle). Ausführen NUR via
+`frontend/tests/screenshots/ui-review.config.ts` — **nicht** im Frontend-Wurzelverzeichnis; Quelle der
+Wahrheit für Routes × States × Viewports; generischer Spec `ui-screenshots.spec.ts`, alle Tests mit Tag
+`@screenshot`), eigene Config `frontend/playwright.screenshots.config.ts` (Desktop Chrome 1920×950 +
+Mobile Chrome/Galaxy A55; fix 2 Worker wegen Backend-Login-Throttle). Ausführen NUR via
 `cd frontend && pnpm test:screenshots` (= `playwright test -c playwright.screenshots.config.ts`) — läuft
 **nicht** in der Standard-E2E-Suite und **nicht** im CI-E2E-Job. Geprüft wird gegen die Checklist des
-**UI-Review-Skills**.
+**UI-Review-Skills**. Ablage **`test-artifacts/ui-review/`, ganz ausserhalb von `test-results/`**
+(Playwright leert `outputDir` rekursiv vor dem ersten Test). Sammelbericht:
+`cd frontend && node scripts/ui-review-captures.mjs`.
 
-Loop (Schritte 1–4):
+**Vor jedem Lauf MUSS `docs/ui-review-runbook.md` gelesen werden** (Capture-/Section-Mechanik,
+`Reproduzierbar:`-Bedingungen, Vision-Lesen ohne Subagenten, Fix-Loop/`-g`-Re-Capture). Kurzfassung des
+Loops: (1) Capture inkl. Section-Captures („Bänder") und — für die Ausweis-Route — gerendertem PDF;
+schlägt ein Screenshot-Test fehl, ist Harness oder Seite kaputt — zuerst fixen. (2) Vision-Analyse durch
+**das Modell selbst**, max. **10 Bilder pro Batch** (erst State `filled` → `empty`, dann Viewport
+desktop → mobile); subjektive Bilder erneut selbst mit konkreter Frage lesen (Skill `ui-review`:
+re-read, do not guess). (3) Findings-Report je Befund
+`Severity | Screenshot | Finding | Suggested fix` (Template im Skill); Severities
+`critical/high/medium/low`; **`critical`/`high` blockieren das Verdict `APPROVED`** (→ eigene Fix-Todos,
+wie das Verifikations-Gate; §5 Build-Agent Punkt 4); **Bandzahl und Section-PNG-Anzahl nennen**.
+(4) Fix-Loop mit Implementer + separatem Verifikator (§5), Re-Capture nur betroffener Routen, old vs new.
 
-1. **Capture:** Dev-Server (Vite 5173) + Backend (8000) laufen lassen — die Screenshot-Config hat **kein**
-   `webServer` und nutzt `baseURL` aus `E2E_BASE_URL` (Default 5173) → `cd frontend && pnpm test:screenshots`.
-   Pro Route × State (`filled`/`empty`) × Viewport entstehen ein **Full-Page-PNG** plus **Section-Captures**
-   (`<name>-sec-N.png`, Scroll in 80-%-Schritten) — zusammen die „Bänder". **Und** für die Ausweis-Route
-   zusätzlich das **gerenderte PDF** (siehe unten). Ablage **`test-artifacts/ui-review/`, ganz ausserhalb
-   von `test-results/`** (Playwright leert `outputDir` rekursiv vor dem ersten Test; Layout:
-   `<state>/<viewport>/<name>.png`, `-sec-N.png`, `<name>.meta.json`, `prev/<datei>` = **eine** Generation).
-   `node scripts/ui-review-captures.mjs` liefert den Sammelbericht inkl. Δ zur Vorergeneration **und** das
-   `Reproduzierbar:`-Urteil. Das verlangt **zwei** Bedingungen: **jede** Zeile hat einen Vorgänger **und**
-   der Batch stammt aus **einer** Generation (`runKeys.length === 1`). Das Urteil nennt im `nein`-Fall
-   **beide** Gründe. Schlägt ein Screenshot-Test fehl, ist Harness oder Seite kaputt — zuerst fixen.
-2. **Vision-Analyse:** Die PNG-Pfade liest **das Modell selbst** (jedes konfigurierte Modell ist
-   vision-fähig; einen Vision-Subagenten braucht der Loop nicht). **Nur** subjektive oder feingranulare
-   Bilder liest das Modell **erneut selbst** mit einer konkreten Frage nach (Skill `ui-review`:
-   re-read, do not guess) — es gibt keinen Vision-Subagenten mehr, und der Report wird nicht mit
-   unsicheren Befunden gefüllt.
-   Max. **10 Bilder pro Batch**; Batching-Reihenfolge: erst nach State (`filled` → `empty`), dann
-   Viewport (desktop → mobile).
-3. **Findings-Report:** Konsolidierter Bericht je Befund `Severity | Screenshot | Finding | Suggested fix`
-   (Template im Skill); Severities `critical/high/medium/low`; **`critical`/`high` blockieren das Verdict
-   `APPROVED`** (→ eigene Fix-Todos, wie das Verifikations-Gate; §5 Build-Agent Punkt 4). **Bandzahl und
-   Section-PNG-Anzahl im Findings-Report nennen** — sie sind das Mass, mit dem ein Batch überprüfbar wird.
-4. **Fix-Loop:** Fixes delegieren (Implementer + separater Verifikator, §5) → **Re-Capture nur der
-   betroffenen Routen** (`cd frontend && pnpm test:screenshots -g <routenname>`) → **old vs new** wird
-   verglichen, die Behebung bestätigt bzw. neue Befunde gemeldet; gesamten betroffenen Batch
-   re-verifizieren, bevor der Loop geschlossen wird.
-
-**Wann ein Verdict dieses Loops überhaupt etwas bedeutet (STRICT)** — drei Abnahmeprüfungen, nicht
-Behauptungen darüber, was der Harness heute tut:
-
-1. **Die Artefaktmenge ist reproduzierbar.** Drei Läufe in Folge ergeben dieselbe Section-Anzahl, und die
-   Bandzahl steht als **Zahl** neben den Bildern. (Drei Läufe **ohne** E2E-Lauf dazwischen sind der Test,
-   ein Screenshot-Lauf **nach** einem E2E-Lauf ist ein **anderer** Test.)
-2. **Ein Re-Capture erhält das „alt".** Ein `-g`-Lauf lässt die unbetroffenen Routen **bit-identisch**
-   erhalten **und** legt der betroffenen Route ihr vorheriges Bild als Vergleichsstück bei.
-3. **Der geprüfte Umfang ist der ganze, nicht der sichtbare.** Die Anzahl der Section-PNGs wird
-   **mitgezählt** und im Findings-Report genannt. Ein Batch, dessen Umfang niemand beziffern kann, ist
-   kein Verdict.
+**Wann ein Verdict dieses Loops überhaupt etwas bedeutet (STRICT):** (1) Artefaktmenge reproduzierbar
+(drei Läufe ohne E2E dazwischen ergeben dieselbe Section-Anzahl; Bandzahl als **Zahl** neben den
+Bildern); (2) Re-Capture erhält das „alt" (unbetroffene Routen bit-identisch, betroffene mit
+Vorher-Bild); (3) geprüfter Umfang ist der ganze, nicht der sichtbare (Section-PNGs mitzählen und
+nennen). Ausführliche Fassung: `docs/ui-review-runbook.md`.
 
 **Abgrenzung (STRICT):** Dieser visuelle Loop ist **kein funktionaler Test** — er asserted kein Verhalten,
 sondern erzeugt ausschließlich Pixel zur Design-QA. Er gate **nicht** CI oder Deployment; funktional
 verbindlich bleiben ausschließlich die E2E-Suiten dieses §7.
 
 **PDFs statt Screenshots (`PDF-VISION`).** Für **Badge-/Ausweis-PDFs** (dompdf) ist `playwright.screenshots`
-nicht das Werkzeug. Der wiederholbare Weg ist **ein Skript**:
-
-```bash
-bash scripts/pdf-to-png-vision.sh <file.pdf> [-o OUTDIR] [-d DENSITY] [--keep-step1]
-```
-
-Es prüft seine Werkzeuge namentlich, kündigt jeden Fallback **laut** an, verifiziert das Ergebnis und
-beendet sich ungleich 0, wenn etwas fehlt oder das Bild nicht vertrauenswürdig ist (u. a. Exit 3, wenn nur
-`sips` verfügbar ist). Danach die PNGs wie oben geprüft, Checkliste: QR-Position, Feld-Überlappung,
-Abschneiden, Kontrast, Font-Skalierung. Das Skript wird **nicht** aufgeweicht, wenn ein Werkzeug fehlt —
-ein Skript, das ohne Prüfung grün durchläuft, ist schlimmer als keines. Messwerte, Render-Vertrag und
-Stolperfallen: `features/badges-qr.md` → „Visuelle Verifikation des gerenderten PDF".
+nicht das Werkzeug — der Weg ist `bash scripts/pdf-to-png-vision.sh <file.pdf> [-o OUTDIR] [-d DENSITY]
+[--keep-step1]` (Prüfung der Werkzeuge namentlich, Fallbacks **laut**, Exit ≠ 0 bei fehlendem Werkzeug
+oder unvertrauenswürdigem Bild, u. a. Exit 3 bei nur `sips`; **nicht** aufweichen — ohne Prüfung grün ist
+schlimmer als keines). **Vor jedem PDF-Verdict MUSS `features/badges-qr.md` → „Visuelle Verifikation des
+gerenderten PDF" gelesen werden** (Messwerte, Render-Vertrag, Stolperfallen); Ausführung:
+`docs/ui-review-runbook.md` Schritt 1a.
 
 - **Drei Postconditions:** (1) **kein Alpha-Kanal**; (2) **Eckpixel opak** (nicht „weiss" — eine
   Transparenz-Postcondition hätte Graustufen als Weiss missverstanden); (3) **Tinte vorhanden**
@@ -338,8 +311,8 @@ Stolperfallen: `features/badges-qr.md` → „Visuelle Verifikation des gerender
 - **Über den echten Export-Weg**, nie ein direkt aufgerufenes `renderPdf()` im Test: Route
   `POST /api/admin/accreditations/{id}/badges/export` (**POST mit Body**, nicht GET) mit
   `{format:'pdf', template_id}` via `page.request` aus dem Browser-Kontext (httpOnly-Cookie der echten
-  Anmeldung; vor dem Login → **401**).
-- **Postcondition, die dem Backend fehlt:** Seiten == freigegebene Anträge.
+  Anmeldung; vor dem Login → **401**). **Postcondition, die dem Backend fehlt:** Seiten == freigegebene
+  Anträge.
 - **Auftrag an die Prüfung:** „zwei Ansichten derselben Vorlage, Editor gegen Druck." **Ein Defekt in genau
   einer Ansicht ist der Befund.** Die PNGs liegen **neben** den Editor-Aufnahmen, damit beide in **einem**
   Batch liegen.
@@ -363,7 +336,9 @@ Module-spezifische Regeln in per-module `AGENTS.md`; Details stehen dort, nicht 
   Postgres-Dev, paratest-Konkurrenzregel, Queues/Scheduler).
 - **`Agents.headless.md`** — headless/geteilter Host (ein Arbeitsstrom, höchstens zwei Agenten, Namens-/
   Gateway-Auflösung `dind` statt `localhost`, `APP_URL`-Falle, `ps`/`pkill` fehlen, Berichtspflicht
-  *gemessen / nur kompiliert / nicht prüfbar hier*). **Vor jedem Verifikationslauf lesen.**
+  *gemessen / nur kompiliert / nicht prüfbar hier*). **MUSS vor jedem Verifikationslauf gelesen werden**;
+  die datierten Messungen dahinter stehen in `docs/headless-measurements.md` (bei `APP_URL`-/Worker-/
+  `php8.5-gd`-Diagnose dort nachlesen, nicht aus dem Kopf zitieren).
 
 ## 10. Security Risk Register (Accepted Risks)
 
