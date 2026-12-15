@@ -100,37 +100,35 @@ JWT_AUTH_STATE_STRICT=1 php artisan test
 ```
 
 Der Schalter (`Tests\TestCase::strictAuthStateIsEnabled()`) leert **vor jeder
-Anfrage** den prozessglobalen `JWT::$token` und den Guard-Memo. Damit kann eine
-Anfrage nur noch über die **Draht** authentifiziert sein — ein Test, dessen
-Cookie stillschweigend nicht mehr transportiert wird, wäre sonst **grün, aber
-aus dem Speicher beantwortet**. Deshalb ist `withJwtCookie()` der einzige Kanal
-und `ForbiddenJwtCookieChannelTest` existiert. Genau **eine** Klasse darf per
-`$answersRequestsFromTheInMemoryJwtToken` ausgenommen sein (der Premissen-Test,
-der beweist, dass der Singleton überhaupt antworten KANN) — `JwtAuthStateStrictnessTest`
-nagelt das fest. **Nicht** in `phpunit.xml` als Default.
+Anfrage** den prozessglobalen `JWT::$token` und den Guard-Memo, damit eine
+Anfrage nur noch über den **Draht** authentifiziert sein kann (sonst wäre ein
+Test, dessen Cookie stillschweigend nicht mehr transportiert wird, **grün, aber
+aus dem Speicher beantwortet**). Deshalb ist `withJwtCookie()` der einzige Kanal
+(`ForbiddenJwtCookieChannelTest`); genau **eine** Klasse darf per
+`$answersRequestsFromTheInMemoryJwtToken` ausgenommen sein (der Premissen-Test)
+— `JwtAuthStateStrictnessTest` nagelt das fest. **Nicht** in `phpunit.xml` als
+Default.
 
 ### Datei-Tests: `Storage::fake` und die zwei Race-Arten (STRICT)
 
 Die DB ist per `:memory:` prozessisoliert, der **Dateisystem-Bereich nicht** —
 zwei strikt zu trennende Fehlerbilder:
 
-1. **Cross-Run-Rest (History-Abhängigkeit).** Die Fake-Disk-Roots liegen unter
-   `storage/framework/testing/disks/<disk>`: einem **geteilten, gitignorierten**
-   Verzeichnis. `Tests\TestCase` faked **alle** lokalen Disks (`local`, `private`,
-   `media`, `public`) in jedem `setUp()` und leert deren Roots in jedem
-   `tearDown()` — ein Test kann die **produktiven** Roots nicht mehr erreichen,
-   und ein Lauf hinterlässt keine Reste. Ein wiederholter Volllauf im selben
-   Checkout ist damit reproduzierbar; wer Residue findet, hat einen echten Bug
-   (Regressions-Guard: `tests/Feature/TestDiskIsolationTest.php`). `storage/app/**`
-   wird **niemals** gelöscht: im Dev-Checkout steckt dort echtes Media.
-2. **Cross-Prozess-Race.** Zwei gleichzeitig laufende Vollausführungen im selben
-   Checkout teilen dieselben Disk-Roots und löschen sich gegenseitig die Dateien.
-   `TestCase::isolateFakeDisksInThisProcess()` baut deshalb einen **prozesseigenen**
-   Token (`TEST_TOKEN`-Präfix + PID) plus Shutdown-Hook, der nur die eigenen Roots
-   entfernt. **Gegenmittel bleibt trotzdem die Disziplin:** die volle Suite läuft
-   gleichzeitig immer nur in EINEM Subagenten (ein `--filter`-Subagent konkurriert
-   weiterhin um CPU/DB-Verbindungen); Scoped-Runs zweier Subagenten mit disjunkten
-   Klassen sind unkritisch.
+1. **Cross-Run-Rest (History-Abhängigkeit).** Die Fake-Disk-Roots unter
+   `storage/framework/testing/disks/<disk>` sind **geteilt und gitignoriert**.
+   `Tests\TestCase` faked **alle** lokalen Disks (`local`, `private`, `media`,
+   `public`) in jedem `setUp()` und leert deren Roots in jedem `tearDown()` —
+   produktive Roots sind für Tests unerreichbar, ein Lauf hinterlässt keine
+   Reste (Guard: `tests/Feature/TestDiskIsolationTest.php`; Residue = echter
+   Bug). `storage/app/**` wird **niemals** gelöscht: im Dev-Checkout steckt dort
+   echtes Media.
+2. **Cross-Prozess-Race.** Zwei gleichzeitige Vollläufe im selben Checkout
+   teilen die Disk-Roots. `TestCase::isolateFakeDisksInThisProcess()` nutzt
+   einen **prozesseigenen** Token (`TEST_TOKEN`-Präfix + PID) samt Shutdown-Hook
+   für nur die eigenen Roots. **Disziplin bleibt Gegenmittel:** volle Suite
+   gleichzeitig nur in EINEM Subagenten (ein `--filter`-Subagent konkurriert um
+   CPU/DB-Verbindungen); Scoped-Runs zweier Subagenten mit disjunkten Klassen
+   sind unkritisch.
 
 ## Queues & Scheduler (STRICT)
 
@@ -194,13 +192,11 @@ sieht alle), `queue:prune-failed` **nicht** eingerichtet. **Voller Vertrag: `fea
 
 ## Portabilitätsregel (CRITICAL)
 
-Schema/Queries müssen zwischen **Postgres (Dev/Prod)** und **SQLite `:memory:` (Tests)** portabel bleiben:
-
-- **Kein PG-spezifisches SQL** in Migrationen/Queries.
-- JSON-Spalten via Laravel `json`-Type (kein rohes `jsonb`).
-- Datumsarithmetik über Query-Builder/Eloquent statt roher PG-Funktionen.
-- Wo Postgres-Features nötig sind → Service-Abstraktion + separater Integrationstest (in `features/`
-  dokumentieren).
+Gilt unverändert wie Root-`AGENTS.md` §2 — **dort** stehen die verbindlichen
+Details (portables Schema/kein PG-SQL, `json`- statt rohem `jsonb`, Eloquent
+statt PG-Datumsfunktionen, SAVEPOINT bei Unique-Verletzung, `LIKE … ESCAPE`
+immer mitschreiben, `backend-pgsql`-Gate mit `n = m + k`). Dort bei PG-/SQLite-
+Berührung nachlesen; hier nur das Gate-Kommando:
 
 ### Das Gate laufen lassen: `DB_HOST=dind`, nicht `localhost`
 

@@ -43,59 +43,38 @@ irgendwo eine grüne Zahl zu erfinden.
 
 ### 2.1 Der Dienst läuft, ist aber unter einem anderen Namen erreichbar
 
-**Der teuerste Befund dieser Maschine, und er hat sich in dieser Sitzung
-zweimal wiederholt — einmal von mir, einmal von einem Verifikator.**
-
-Gemessen am 2026-09-30: `127.0.0.1:1025` und `:8025` → `Connection refused`.
-Container-IP `172.17.0.3` → `Connection timed out`. `--network host` wirkungslos,
-weil Dockers „host" **nicht** der Namespace der Shell ist. Die Schlussfolgerung
-„Mailpit ist strukturell unerreichbar" wurde als dauerhafte Umgebungsgrenze
-festgehalten — **in `AGENTS.todo.md`, in einem Commit, in zwei Briefings an
-Subagenten.**
-
-Es war ein **Namensproblem**: `getent hosts dind` löst auf, `dind:8025`,
-`dind:1025` und `dind:5432` sind offen. Der Compose-Stack bindet seine Ports auf
-den `dind`-Container, nicht auf `localhost`; die Shell sieht `localhost` als einen
-anderen Namespace. **Konkret für E2E:** `frontend/tests/e2e/helpers/mailpit.ts`
-defaultet auf `http://localhost:8025/api/v1` — ohne `MAILPIT_API_URL=http://dind:8025/api/v1`
-fallen Mail-Specs **im Setup** (nicht an einer Assertion). Gemessen 2026-10-04
-(Runde 24: ein verlorener Lauf).
+Der Compose-Stack bindet seine Ports auf den `dind`-Container, nicht auf
+`localhost` — die Shell sieht `localhost` als einen anderen Namespace.
+**Konkret für E2E:** `frontend/tests/e2e/helpers/mailpit.ts` defaultet auf
+`http://localhost:8025/api/v1` — ohne `MAILPIT_API_URL=http://dind:8025/api/v1`
+fallen Mail-Specs **im Setup** (nicht an einer Assertion).
 
 **Regel:** Bevor ein Dienst als unerreichbar gilt, **muss der Alternative-Host
 versucht werden.** Mindestens: der Containername, `dind`, der gemeldete
 Bridge-Check und der `docker`-Name des laufenden Containers. Ein
 „strukturell unerreichbar" ohne diese vier Versuche ist **kein Befund**, sondern
 eine Vermutung mit Bindungswirkung — sie beendet Messungen, die noch möglich
-wären.
-
-**Was es kostete:** zwei der Suite-Fehlschläge waren nie umgebungsbedingt, und
-eine ganze Verifikationsrunde lief gegen eine erfundene Grenze.
+wären. **Vor der Diagnose bei unerreichbarem Dienst MUSS
+`docs/headless-measurements.md` → „Namensproblem statt Netzproblem" gelesen
+werden** (datierte Beleglage: `Connection refused` auf Loopback, offene
+`dind`-Ports, Kosten der Fehlzuschreibung).
 
 ### 2.2 `APP_URL` entscheidet über 518 Tests — in beide Richtungen
 
-`phpunit.xml:111` pinnt `APP_URL`. **Diese Regel nicht anfassen**, ohne §2.2 von
-`AGENTS.todo.md` (Position 39) gelesen zu haben.
-
-Gemessen, jeweils über die volle Suite:
-
-| `APP_URL` | Ergebnis |
-|---|---|
-| `https://accreditation.test` (der gepinnte Wert) | **1669 passed / 0 failed / 1 skipped** |
-| `http://localhost:5173` | 1131 passed / **520 failed** |
-| leer | 1132 passed / **519 failed** |
-
-Der Mechanismus ist **nicht** der, den man zuerst vermutet. `MakesHttpRequests`
-präfixiert jede URI mit `config('app.url')`; damit setzt `APP_URL` den Host
-**jeder** Suite-Anfrage. Ein **Loopback-Host** trifft
-`MandantContextMiddleware.php:56` → `MandantContext::set(default())` →
-`default()` ist `null` → `set(null)` **radiert den Mandanten aus, den der Test in
-`setUp()` installiert hat**. 515 der 520 Fehlschläge sind das; nur 10 sind der
-Wert `http` im Docblock von `VerifyLink.php:15`.
+`backend/phpunit.xml` pinnt `APP_URL=https://accreditation.test` mit
+`force="true"` (Zeile 111). **Dieser Pin darf nicht angefasst werden, ohne
+zuerst den APP_URL-Kommentarblock in `backend/phpunit.xml` und
+`docs/headless-measurements.md` → „`APP_URL` und die ~520 Fehlschläge" gelesen
+zu haben** (datierte Tabelle und Mechanismus dorthin ausgelagert; der frühere
+Verweis auf `AGENTS.todo.md` Position 39 ist überholt — Position 39 wurde
+2026-09-30 per §4 entfernt, implementiert `a03e7a6`, kanonisch ist jetzt der
+Pin samt `tests/Feature/AppUrlHermeticityTest.php`). Merksatz: der Pin gewinnt
+gegen `backend/.env`, **nicht** gegen eine Shell-Variable.
 
 **Regel:** Wer hier ~520 Fehlschläge sieht, prüft **`APP_URL` in
-`backend/.env`**, bevor irgendetwas diagnostiziert wird. Diese Datei ist
-gitignoriert, geteilt und von anderen Agenten beschreibbar — sie ist
-Umgebungszustand, kein Projektzustand.
+`backend/.env`** (und eine etwaige Shell-Variable), bevor irgendetwas
+diagnostiziert wird. `backend/.env` ist gitignoriert, geteilt und von anderen
+Agenten beschreibbar — sie ist Umgebungszustand, kein Projektzustand.
 
 ---
 
@@ -118,7 +97,7 @@ als grün und nicht als rot.
 
 ---
 
-## 3a. Die CI-Lokalisierung: lokal **relevante** Tests, in CI **alles** (Nutzerentscheid 2026-10-02)
+## 3a. Die CI-Lokalisierung: lokal **relevante** Tests, in CI **alles**
 
 **Der Host ist teuer, CI ist kostenlos.** Diese Regel ist die Antwort auf einen Ablauf, der auf diesem
 Host gemessen zu lange gedauert hat: eine Verifikationsrunde, die **alle** Gates lokal fährt —
@@ -194,25 +173,18 @@ Die RAM-Zahlen selbst stehen **bewusst nicht hier**, sondern in der globalen
 
 ### 4.1 Wo die Grenze NICHT gilt — und warum das eine Entscheidung ist
 
-**Nutzerentscheidung 2026-09-30: lokal höchstens zwei Ströme, CI unangetastet.**
-Nicht aus Versehen, und nicht weil die CI es nicht bräuchte — die beiden Seiten
-haben **gemessen verschiedene** Gründe:
+**Lokal höchstens zwei Ströme, CI unangetastet** (Nutzerentscheidung; die
+gemessenen Gründe — geteilter Host vs. ephemerer Runner, 3–5×-Aufblähung unter
+Last, `retries: 2`/`maxFailures: 10` als toleriertes Rauschen — stehen in
+`docs/headless-measurements.md` → „Worker-Zahl in CI vs. lokal"). **Vor einer
+Änderung an Worker-Zahlen oder Login-Drossel-Annahmen MUSS diese Stelle gelesen
+werden.**
 
-| | Dieser Host | GitHub-Runner |
-|---|---|---|
-| RAM | geteilter Container, die Kolonie ist ein Produktionsprozess | eigener, ephemerer Runner |
-| Kürzer Testlauf unter Last | **3–5×** gebläht (14 → 56 ms bei 24 Spinnern auf 18 Kernen) | Rauschen ist toleriert (`retries: 2`, `maxFailures: 10`) |
-| Folge von Parallelität | grüne Ampel **ohne Aussagekraft**, OOM killt `mariadbd` | ein RetRY, ein rerun |
-
-**Playwright läuft im strikten CI-Profil mit `--workers=4` (gemessen grün 2026-10-05, Position 48) — die Passage unten beschreibt den Vorzustand und bleibt als dessen Begründung lesbar.** Dass zwei Kommentare derselben Datei Unvereinbares über die Login-Drossel behaupteten, wurde durch Messung entschieden, nicht durch Auswahl: der strikte Lauf mit 4 Workern zeigte weder 429-Cluster noch Mutex-Kollision.
-
-- `ci.yml:616` (Schritt `Prepare backend environment`) + `CACHE_STORE=array`-Kommentar `:622-629`: mit `array` ist der Limiter
-  **zustandslos** → er kann keine 40 Logins akkumulieren → **kein 429**.
-- `ci.yml:790` (Run-Step `Run E2E-Suite`, Voll-Lauf `:866`): strikt `--workers=4` (gemessen grün), verzeihend `:868`/`:870` mit `--workers=1`.
-
-Beides konnte nicht gelten. Der gemessene Ausweg (statt Auswahl einer der beiden
-Begründungen): strikter Lauf mit `--workers=4` — grün, also weder 429-Cluster
-noch Mutex. **Also damals:** `--workers=1` war der Zustand, nicht die Begründung.
+**Playwright läuft im strikten CI-Profil mit `--workers=4`** (gemessen grün;
+weder 429-Cluster noch Mutex-Kollision). Dass zwei `ci.yml`-Kommentare
+Unvereinbares über die Login-Drossel behaupteten (`CACHE_STORE=array` →
+zustandsloser Limiter), wurde durch Messung entschieden, nicht durch Auswahl —
+Belege und damalige Zeilenangaben: `docs/headless-measurements.md` ebenda.
 
 **`backend-pgsql` läuft unabhängig davon seriell**,
 weil paratest pro Worker eine eigene Test-DB braucht und der Job gegen **eine**
@@ -248,16 +220,14 @@ Position 5 und Position 6 eine belastbare Abnahme.
 
 ## 6. Werkzeuge und Umgebung
 
-- **`php8.5-gd` verschwindet.** Am 2026-09-30 **zweimal** gemessen: `Installed: (none)`
-  trotz vorhandenem Kandidaten. Ein Lauf zeigte **1672 grün**, der nächste
-  **245 rot** — bei **identischem** Baum. Die Ursache liegt außerhalb des
-  Projekt-Mounts (`/usr` wird bei einem Container-Reset verworfen), nicht im Repo.
-  **Die Folge ist teurer als die 245 Tests:** eine **grüne Zahl aus früher in derselben
-  Sitzung ist kein Beleg über den aktuellen Host.** Wer gegen eine im Board gespeicherte
-  Baseline vergleicht, liest einen Extension-Verlust als Regression und beginnt, die
-  falsche Stelle zu reparieren. **Bei ~245 gleichartigen Bild-Fehlschlägen zuerst
-  `php -m | grep gd`** — nicht die Fehlerstapel. Heilung:
-  `sudo apt-get install -y php8.5-gd`, danach JPEG und PNG prüfen.
+- **`php8.5-gd` verschwindet.** Die Extension kann bei einem Container-Reset
+  (`/usr` wird verworfen) fehlen, ohne dass der Baum sich ändert — eine grüne
+  Zahl aus früher in derselben Sitzung ist dann **kein** Beleg über den
+  aktuellen Host, und ein Extension-Verlust darf nicht als Regression gelesen
+  werden (Belege: `docs/headless-measurements.md` → „`php8.5-gd` verschwindet").
+  **Bei ~245 gleichartigen Bild-Fehlschlägen zuerst `php -m | grep gd`** — nicht
+  die Fehlerstapel. Heilung: `sudo apt-get install -y php8.5-gd`, danach JPEG
+  und PNG prüfen.
 - **`ps` und `pkill` fehlen.** Prozesse über `/proc/*/cmdline` auflisten, per PID
   beenden. Das ist nicht nur eine Notlösung — es ist die Lesart, die
   `frontend/tests/e2e/ownership-probe/run-child.ts` ohnehin braucht, weil es auf

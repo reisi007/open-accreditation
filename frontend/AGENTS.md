@@ -26,21 +26,13 @@ Frontend Lint + Build (pnpm, NICHT npm; `build` runs `tsc -b && node scripts/che
 cd frontend && pnpm lint:fix && pnpm build
 ```
 
-E2E (Playwright, baseURL `http://localhost:5173`):
+E2E (Playwright, baseURL `http://localhost:5173`; Tag-Policy und Laufprofile: Root-`AGENTS.md` §7):
 
-- Full suite, nur vor Deployment: `cd frontend && npx playwright test`
-- Nur @smoke, nach jedem Code-Change: `cd frontend && npx playwright test --grep @smoke`
-- Nur spezifisches Feature, z. B. accreditation: `cd frontend && npx playwright test --grep @feature:accreditation`
-- Nur fehlgeschlagene wiederholen: `cd frontend && npx playwright test --last-failed`
-
-E2E Workflow:
-
-1. Nach jedem Code-Change: `pnpm test:e2e:smoke`
-2. Feature-spezifisch: `npx playwright test --grep @feature:<name>`
-3. Nur vor Deployment: `npx playwright test` (full suite)
-4. Flaky Tests in AGENTS.todo.md dokumentieren (Datei + Testname, Fehlerursache, `flaky` tag im Commit/PR)
-
-Bug-Fixing: Bei fehlschlagenden E2E-Tests `npx playwright test --last-failed` wiederholt ausführen, bis alle grün sind.
+- Nach jedem Code-Change: `cd frontend && pnpm test:e2e:smoke` (= `npx playwright test --grep @smoke`)
+- Feature-spezifisch: `cd frontend && npx playwright test --grep @feature:<name>`
+- Nur vor Deployment: `cd frontend && npx playwright test` (full suite)
+- Fehlgeschlagene wiederholen, bis alle grün sind: `cd frontend && npx playwright test --last-failed`
+- Flaky Tests in `AGENTS.todo.md` dokumentieren (Datei + Testname, Fehlerursache, `flaky`-Tag im Commit/PR)
 
 ## React Compiler (STRICT)
 
