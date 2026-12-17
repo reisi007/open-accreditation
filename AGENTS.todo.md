@@ -33,9 +33,9 @@
 > **Arithmetik, aus der Datei gezählt (Stand 2026-10-05, nach dem §4-Schnitt und dem 23/25-Schnitt):** **2 Zeilen** in der Batch-Tabelle = **0 offen** + **2 stehengeblieben** (17, 21 — lebende Querverweise). **Die sieben Positionen 8, 9, 12, 22, 38, 41, 42 sind entfernt** (verifiziert `APPROVED`), mit ihnen **45** (dieselbe Zeile, jetzt geschlossen). **Position 46** (kein Scheduler) stand nie in dieser Tabelle, sondern unter P6, und ist mit 45 entfernt. **Position 47** (Sub-`resend`-Button, P6-Block, Runden 24/25 `APPROVED`) ist am 2026-10-04 ebenfalls per §4 entfernt.
 > **Positionen 48–51 (2026-10-04, Skills-Marker-Erstmarker `AGENTS.skills.md`, Doku-only):** vier neue Positionen am Dateiende — 48 (Serial-Pin vs. Named Locks), 49 (Test-Budget/Akteur-Schlüssel), 50 (`packageManager`/`overrides`), 51 (CI-Pfadfilter). **Alle vier sind inzwischen umgesetzt und verifiziert** (Abschnitt unten: 48 am 2026-10-04 als Isolation statt Locks, Messlauf 2026-10-05 grün; 49 Runden 43/44/45 `APPROVED`; 50 Runden 48/49; 51 Runden 36/37) — der damalige Satz „Nichts davon ist implementiert" galt am 2026-10-04 und ist hiermit überholt. Die GHCR-Prüfung (beide Packages public) steht im Marker, nicht als Position.
 >
-> **Positionen 52–54 (2026-10-20, Marker-Fortschreibung `AGENTS.skills.md` auf `787670a`, Doku-only):** drei neue Positionen am Dateiende — 52 (`build-verify`: zwei `AGENTS.md`-Sätze gegen die neue Skill-Fassung), 53 (`laravel`: Validierungs-Konvention), 54 (`codegraph-project-setup`: Index + verdrahteter Hook fehlen). **Alle drei sind offen** — Positionen, keine Arbeitsaufträge: `AGENTS.todo.md` ist ein Log, kein Auftrag; Abarbeitung nur auf ausdrücklichen Auftrag.
-> **Position 55 (2026-10-21, zweite Marker-Fortschreibung `AGENTS.skills.md` auf `0449b05`, Doku-only):** eine neue Position am Dateiende — 55 (`ui-review`: der Findings-Report in `AGENTS.md` §7 Schritt 3 führt die alte Vorlage). Sie ist am 2026-10-21 **neu aufgenommen**; die Positionen 52–54 sind am selben Tag am committeten Stand nachgemessen und **alle drei unverändert offen** — kein Platz ist gegenstandslos geworden.
-> **Positionen 56 und 57 (2026-10-21, Verifikationsrunde zu `a4551c8`, Doku-only):** zwei neue Positionen am Dateiende — 56 (`generated-docs`: kein Doku-Generator und kein Drift-Gate), 57 (`ratchet-gates`: die Owner-/Ticket-Regel fehlt). Beide sind **Entscheidungen der Orchestrierung** aus der Verifikationsrunde: das Marker-Verdikt der betroffenen Zeilen wurde von `ja` auf **`offen`** umgestellt und die Lücke als Position geführt. **Alle sechs Positionen (52–57) sind offen** — Positionen, keine Arbeitsaufträge: `AGENTS.todo.md` ist ein Log, kein Auftrag; Abarbeitung nur auf ausdrücklichen Auftrag.
+> **Positionen 52–53 (2026-10-20, Marker-Fortschreibung `AGENTS.skills.md` auf `787670a`, Doku-only):** zwei neue Positionen am Dateiende — 52 (`build-verify`: zwei `AGENTS.md`-Sätze gegen die neue Skill-Fassung), 53 (`laravel`: Validierungs-Konvention). **Beide sind offen** — Positionen, keine Arbeitsaufträge: `AGENTS.todo.md` ist ein Log, kein Auftrag; Abarbeitung nur auf ausdrücklichen Auftrag.
+> **Position 55 (2026-10-21, zweite Marker-Fortschreibung `AGENTS.skills.md` auf `0449b05`, Doku-only):** eine neue Position am Dateiende — 55 (`ui-review`: der Findings-Report in `AGENTS.md` §7 Schritt 3 führt die alte Vorlage). Sie ist am 2026-10-21 **neu aufgenommen**; die Positionen 52–53 sind am selben Tag am committeten Stand nachgemessen und **beide unverändert offen** — kein Platz ist gegenstandslos geworden.
+> **Positionen 56 und 57 (2026-10-21, Verifikationsrunde zu `a4551c8`, Doku-only):** zwei neue Positionen am Dateiende — 56 (`generated-docs`: kein Doku-Generator und kein Drift-Gate), 57 (`ratchet-gates`: die Owner-/Ticket-Regel fehlt). Beide sind **Entscheidungen der Orchestrierung** aus der Verifikationsrunde: das Marker-Verdikt der betroffenen Zeilen wurde von `ja` auf **`offen`** umgestellt und die Lücke als Position geführt. **Alle fünf Positionen (52, 53, 55–57) sind offen** — Positionen, keine Arbeitsaufträge: `AGENTS.todo.md` ist ein Log, kein Auftrag; Abarbeitung nur auf ausdrücklichen Auftrag.
 > **Position 10 ist am 2026-09-30 per §4 entfernt** — drei Verifikationsrunden, Verdict **`APPROVED`**, kein critical/high. Ihre Befunde sind **nicht** ins Board gewandert, sondern in `features/auth/01-auth-and-roles.md` (F1-Wächter, F3-Akteur, F5-Invariante, F6-Zustandstest, F4s **offene** Produktfrage) und `features/badges-qr.md` (Content-Stream-Defekt, `/Length`-Extraktor); beides vom Sweep-Agenten **am Code verifiziert**, nicht geglaubt.
 > **Der Sweep hat dabei eine Nutzerentscheidung gefunden, die ich beim Schreiben der Zeile verloren hatte:** die Verzögerung der `/konto`-Manifest-Eintragung stand ausschließlich dort. Zurück als **43**.
 > **Position 10 ist am 2026-09-29 per §4 entfernt** (Konto-Löschung, dritte Verifikations-Runde: `APPROVED`, kein critical/high). Ihr **F1/F3/F4/F5/F6 stehen in `features/auth/01-auth-and-roles.md`**, die Badge-Befunde in `features/badges-qr.md` — gegen den Code geprüft, nicht geglaubt (§3).
@@ -993,7 +993,7 @@ unverändert fort. **Erledigt-Verweis:** Die hier geforderte Umstellung (Pin-Ent
 
 > **Herkunft:** Marker-Fortschreibung `AGENTS.skills.md` (`agents-skills-consumed: 6629ad2`
 > → `787670a`), Range `6629ad2..787670a` (37 Commits, 21 Skill-Verzeichnisse) — die
-> Positionen 52–54. **Position 55** kam aus der **zweiten** Fortschreibung
+> Positionen 52–53. **Position 55** kam aus der **zweiten** Fortschreibung
 > (`787670a` → `0449b05`, Range 12 Commits, 9 Skill-Verzeichnisse). **Die Positionen 56
 > und 57** kamen aus der **Verifikationsrunde** zu `a4551c8` (Entscheidung der
 > Orchestrierung: Verdikt `offen` + offene Position).
@@ -1002,12 +1002,7 @@ unverändert fort. **Erledigt-Verweis:** Die hier geforderte Umstellung (Pin-Ent
 > (`.agents/rules/build-verify.md` — Regel 9 „`AGENTS.todo.md` is a log, not an order",
 > Zeile 29 @`0449b05`, Zeile 26 @`787670a`; im Projekt `AGENTS.md:88-90` §4). Die
 > Skill-Prüfung selbst ist im Marker protokolliert,
-> nicht hier. **Position 54 kam nicht aus dem Marker-Lauf selbst, sondern aus dessen
-> Verifikationsrunde:** der Marker-Commit `9170e03` trug in der Zeile
-> `codegraph-project-setup` das Verdikt **nein**, obwohl dieselbe Zeile den
-> unerfüllten Zustand (kein Index, Hook nicht verdrahtet) selbst benennt. Die
-> Verifikationsrunde hat das als falsches Verdikt gemeldet; der Marker ist inzwischen
-> berichtigt.
+> nicht hier.
 
 ### 52 — `build-verify`: zwei Sätze in `AGENTS.md` §5 widersprechen der neuen Skill-Fassung
 
@@ -1079,82 +1074,6 @@ endpoint" und Anker „Write endpoints validate via `FormRequest`",
 `grep -rl 'extends FormRequest' backend/app` = 0,
 `grep -rlE '\$request->validate\(\s*\[' backend/app/Http/Controllers` = 17,
 `grep -rl 'private function rules(' backend/app/Http/Controllers` = 8, Schnittmenge = 2.
-
-### 54 — `codegraph-project-setup`: der Pflichtteil fehlt — kein Index, und der Hook ist nicht verdrahtet
-
-**Der Skill gilt hier, und er ist nicht erfüllt.** `codegraph-project-setup` (Upstream
-`787670a`, §1) formuliert die Bereitschaft eines Projekts als genau zwei Dinge:
-*Project readiness == `codegraph init` + pre-commit hook.* Dieses Repo ist ein
-**Code-Projekt** — der Scope-Satz des Skills („**Scope: code projects**") greift,
-der Ausnahmefall (Markdown-Repo) nicht.
-
-**Was gemessen ist — jeder Befund mit dem Kommando, das ihn erzeugt.**
-
-| Befund | Kommando | Ergebnis |
-|---|---|---|
-| Code-Projekt | `ls backend/composer.json frontend/package.json` | **beide da** (Laravel-Backend + React-Frontend) |
-| Index fehlt | `ls -la .codegraph/` | nur `.gitignore` — **kein** `codegraph.db`, keine Nodes |
-| Index fehlt (zweite Messung) | `codegraph status` | `⚠ Not initialized` · `Run "codegraph init" to initialize` |
-| Hook-Datei existiert | `ls -la .githooks/` | `pre-commit` (CodeGraph-Sync, 689 B, versioniert) |
-| Hook **nicht** verdrahtet | `git config --list --show-origin \| grep -i hookspath` | **keine** Ausgabe (local/global/system leer) |
-| Kein Hook im Default-Pfad | `ls .git/hooks/pre-commit` | *No such file or directory* |
-
-**Die Konsequenz: der Hook läuft nie.** Die Datei `.githooks/pre-commit` ist
-versioniert, aber ohne `core.hooksPath` zeigt git auf `.git/hooks/` — und dort
-liegt kein Hook. Der Marker-Commit `9170e03` benannte den Zustand richtig (seine
-Zeile trug: „kein Index (`codegraph status`: „Not initialized"), und die
-Hook-Datei `.githooks/pre-commit` (CodeGraph-Sync) läuft nicht, weil
-`core.hooksPath` nirgends gesetzt ist") und schloss daraus trotzdem **„nein"** —
-das war die falsche Entscheidung: `nein` heißt „trifft nicht zu", und hier liegt
-keine Nicht-Anwendbarkeit vor, sondern eine **gemessene Lücke** an einer Pflicht,
-die dieses Projekt selbst festlegt. Der Auswahlregel des `skills-marker` (§4)
-folgend: *„im Zweifel gewinnt **ja** mit offener Position, nicht **nein**"* — hier
-liegt nicht einmal ein Zweifel vor. Der Marker ist berichtigt (Verdikt **`offen`**,
-offene Position).
-
-*Anmerkung zur Form (2026-10-21, Entscheidung der Orchestrierung):* die Upstream-Regel
-nennt die Stufe „**ja** mit offener Position"; die Marker-Datei führt dieselbe
-Information seit dem 2026-10-21 als das **eigene** Verdikt **`offen`** — die drei
-Marker-Werte sind disjunkt: `ja` = trifft zu **und ist erfüllt**, `nein` = trifft nicht
-zu, `offen` = trifft zu, **ist aber nicht erfüllt** (die Lücke steht als Position im
-Board). Der Upstream-Satz *„im Zweifel gewinnt **ja** mit offener Position, nicht
-**nein**"* (`skills-marker/SKILL.md`, Anker „im Zweifel gewinnt **ja** mit offener Position,
-nicht **nein**") betrifft die **Anwendbarkeit** (zwischen
-`ja` und `nein`), nicht die Erfüllung; er gilt unverändert. **Der Inhalt dieser Zeile
-ändert sich dadurch nicht**: es bleibt dieselbe gemessene Lücke, dieselbe Position,
-derselbe Beleg — Index und Hook-Verdrahtung fehlen weiterhin (gemessen am Vorgänger
-`a4551c8`, seitdem unverändert: `git diff --stat a4551c8..HEAD -- .codegraph/
-.githooks/` → leer; `.codegraph/` trägt nur `.gitignore`, `core.hooksPath` ist nicht
-gesetzt, `.git/hooks/pre-commit` existiert nicht).
-
-**Zum Vergleich — das Geschwister-Repo `/projects/opencode-pwa` hat genau diese
-zwei Dinge.** `.codegraph/codegraph.db` (16 MB) **und**
-`core.hooksPath=.githooks` (`git config --list --show-origin` →
-`file:.git/config core.hookspath=.githooks`); dort steht im Marker folgerichtig
-`codegraph-project-setup | ja` mit `.codegraph/` (Index) und `.githooks/pre-commit`
-(Hook). Das ist die **Form einer erfüllten** Anwendung — für dieses Repo ist sie
-die Zielform, nicht der Ist-Stand.
-
-**Was offen ist — zwei Schritte, in dieser Reihenfolge.** (1) `codegraph init` im
-Repo-Root (erzeugt `.codegraph/codegraph.db`; `.codegraph/.gitignore` ist bereits
-versioniert und tracked). (2) `git config core.hooksPath .githooks` (lokale Config,
-einmal pro Clone). Danach `git hook run pre-commit` → `codegraph: index synced`,
-exit 0.
-
-**Das ist eine Position und kein Arbeitsauftrag.** `AGENTS.todo.md` ist ein Log,
-kein Auftrag — die Verifikationsrunde, die das gefunden hat, hat **nichts
-ausgeführt und nichts verdrahtet**. **Ob `codegraph init` hier läuft, ist die
-Entscheidung des Eigentümers**, nicht die einer Zeile im Board; ein Index ist ein
-lokales Artefakt, die Verdrahtung eine lokale Config, und beides ist kein
-Vorgang, der sich von selbst erledigt.
-
-**Beleg:** Upstream `787670a`: `.agents/skills/codegraph-project-setup/SKILL.md`
-(§1 „Project readiness == `codegraph init` + pre-commit hook", §2.2/§2.3,
-§3 Verification checklist). Projekt: `backend/composer.json`, `frontend/package.json`,
-`.codegraph/` (nur `.gitignore`), `.githooks/pre-commit`, `git config --list
---show-origin` (kein `hooksPath`), `.git/hooks/pre-commit` (existiert nicht).
-Vergleich: `/projects/opencode-pwa` (`.codegraph/codegraph.db`,
-`core.hooksPath=.githooks`).
 
 ### 55 — `ui-review`: der Findings-Report in `AGENTS.md` §7 Schritt 3 führt die alte Vorlage (4 Spalten, 4 Niveaus, kein Statusfeld, keine Id/Eigentümer/Ticket)
 

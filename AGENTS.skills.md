@@ -85,7 +85,6 @@ gemessen wurde. Der Cursor ist **kein** Rahmen — er zeigt den Stand des Skills
 |---|---|---|---|
 | `agent-config` | nein | | Maschinen-Konfiguration (globale `opencode.jsonc`, MCP, Skill-/Command-Registrierung) — das Projekt hat keine `opencode.jsonc` und keine Modell-/MCP-Datei. **Seit `817c01e` hidden** (nur per exakter ID ladbar) — das ändert die Anwendbarkeit nicht: die Pflicht bleibt eine Pflicht der Maschine, nicht des Projekts. **Die Änderung in `80664ab` betrifft §6 (die Commit-Konvention)**: die neue Ausnahme („eigener frischer, gepushter Commit darf per `--force-with-lease` ersetzt werden") ist dort **ausdrücklich dem Skills-Repo verweigert** („This repo does not take it") — das ist eine Aussage über ein **anderes** Repo und keine Pflicht dieses Projekts. **Neu in der Range `5243791..33cbd00`:** dieselbe Passage — §6 (die Kurzform) und `references/snippets.md` (das Kommando-Template, jetzt `git commit -F - -- <explicit path>...` statt `git commit -F -`) — trägt in `e559a39` die **Pfad-Commit-Klausel** und in `33cbd00` den wortgleichen Bindungs-Satz („no repo's branch policy overrides it"). Die geänderte Passage ist die **Commit-Konvention des Skills-Repos**; an der Anwendung in diesem Projekt ändert sich **nichts** |
 | `build-verify` | offen | `AGENTS.md` §5 Punkt 4 „Build-/Verify-Flow — zentral, nicht hier" (`:114-117`) | Position 52 — zwei Sätze in `AGENTS.md` §5 widersprechen der Skill-Fassung; die zitierten Upstream-Sätze sind in dieser Range **unverändert**. **Neu in der Range `820c140..5243791` (`80664ab`):** Regel 6 der `.agents/rules/build-verify.md` hat eine **Ausnahme** bekommen — der eigene, frische, gepushte Commit darf per `--force-with-lease` ersetzt werden. **Dieses Projekt trägt keine eigene, strengere Amend-Policy** (gemessen am committeten Stand dieses Commits: `grep -n -iE 'amend\|unpushed\|force-with-lease' AGENTS.md` → **0** Treffer) — die Ausnahme gilt hier also **unverändert**; ihr Nutzen ist durch die Markdown-Filter begrenzt (ein `.md`-Commit löst keinen CI-Lauf aus). **Neu in der Range `5243791..33cbd00` (`33cbd00`):** Regel 4 der `.agents/rules/build-verify.md` hat die **Pfad-Commit-Klausel** bekommen — in einem Baum, in dem andere Sessions arbeiten, committet man mit `git commit -- <path>` (ein nackter `git commit` nimmt den **ganzen Index** und damit die gestagede Arbeit anderer Sessions mit) und lässt **nichts** gestaged liegen; `33cbd00` fügt die **Ausnahme-Klausel** an: die Klausel ist **nicht** per Repo-Policy überschreibbar („**except the path-commit clause of rule 4**"). **Die Klausel gilt hier**, weil das Projekt in einem Baum mit parallelen Sessions arbeitet (`AGENTS.md` §5 „Operational Discipline" (b) „Parallelität auf **max. 2 Subagenten**" und (c) „In einem geteilten Working-Tree …"). **Das Projekt trägt keine eigene, strengere Policy** (gemessen am committeten Stand dieses Commits: `grep -rn -iE 'amend\|unpushed\|force-with-lease\|git add -A' AGENTS.md` → **1** Treffer (das **Verbot** von `git add -A` in §5 „Operational Discipline" (c)) — das ist **keine** eigene Amend-Policy; `grep -n -iE 'amend\|unpushed\|force-with-lease' AGENTS.md` → **0** Treffer). **Repo-weit über die eigenen `.md`-Dateien (ohne `frontend/node_modules/`) liegt das Muster `amend\|unpushed\|force-with-lease` nicht mehr bei 0, sondern bei **8** Zeilen-Treffern — **alle in diesem Marker selbst****, der die Worte im Zitat der Ausnahme nennt (Selbstbezug); `AGENTS.md` selbst bleibt bei **0** |
-| `codegraph-project-setup` | offen | `.githooks/pre-commit` (CodeGraph-Sync-Hook, versioniert — **läuft aber nicht**: `core.hooksPath` nirgends gesetzt, `.git/hooks/pre-commit` fehlt); `.codegraph/` trägt **nur** `.gitignore`, **keinen** Index (`codegraph status`, gemessen 2026-10-21: „⚠ Not initialized") | Position 54 — der Pflichtteil des Skills (Index + verdrahteter Hook) ist **nicht erfüllt**; am Vorgänger `a4551c8` gemessen, seitdem unverändert (`git diff --stat a4551c8..<stand> -- .codegraph/` → leer) |
 | `docker-test-image` | ja | `.github/workflows/e2e-image.yml` (Job `build` `:67`; PLAYWRIGHT_VERSION-Auflösung `:91-94` im Schritt „Extract build args from repository" `:79` — der `PNPM_VERSION`-Wert steht im **Workflow**-`env:` `:64`; der Step holt ihn in seinem **Step**-`env:` `:81`/`:87` (`PNPM_VERSION: ${{ env.PNPM_VERSION }}`) und prüft ihn `:93-95`; ein **Job**-`env:`-Block existiert nicht (der Job `build` hat keinen); **BASE_REF**-Auflösung im eigenen Schritt „Resolve base image reference (digest pass-through)" `:107-147`, der Wert `base_ref` steht in `:147` und wird `:164` als Build-Arg verbraucht), `deployment/Dockerfile.e2e` (ARG-Block `:68`, `:115`), `features/05-e2e-test-image.md` | keine |
 | `generated-docs` | offen | `features/venue-master-data.md` „Portabilität (§2)" (`:358-368`: die Gate-Zahlen nennen Lauf `37280377310`, Datum und Leser — die Zahl steht **in** der Prosa), `features/auth/01-auth-and-roles.md` (`:430-454`: die unbezifferte Zahl wurde durch **andere Prosa** ersetzt) | **Position 56** — die Pflicht trifft zu und ist **nicht erfüllt**: das Projekt hat **weder einen Generator noch ein Drift-Gate** (gemessen am Vorgänger `a4551c8`, seitdem unverändert — `git diff --stat a4551c8..<stand> -- scripts/` → leer: `scripts/` enthält nur `assert-db-driver.php`, `dev-worker.sh`, `e2e-up.sh`, `lib/`, `pdf-to-png-vision.sh`, `render-badge-photo-placeholder.mjs`, `test-pgsql.sh`; im committeten Baum **keine** Datei mit `gen_`/`drift`/`doc_fact`/`generate` im Namen). Die Skill-Regel nennt die Zahl in Prosa ausdrücklich als Fehlerfall (Upstream `generated-docs/SKILL.md`, Anker „## Numbers in prose" — **ohne Zeilennummer**, die driftet; **1** Treffer am Stand `33cbd00`, die Datei ist in dieser Range unverändert — `git diff --stat 5243791..33cbd00 -- .agents/skills/generated-docs/` → **leer**). **Kein „nein"**, weil das Projekt die Pflicht in eigener Form trägt: `AGENTS.md:80` („für ein Dokument Diff gegen den Code, nicht gegen die Absicht") — die Lücke ist der **fehlende maschinelle Check**, nicht die fehlende Pflicht |
 | `ghcr-visibility` | ja | `.github/workflows/ci.yml` (Kommentar „ein public GHCR-Package" `:526-530` + `image: ghcr.io/…` `:550`), `features/05-e2e-test-image.md` (`:167-168`) | keine — beide Packages public (geprüft 2026-10-20: `gh api visibility=public` für `accriditation-e2e` und `accriditation-base`) |
@@ -110,8 +109,8 @@ in `AGENTS.todo.md` (Log-Eintrag im Board, kein Auftrag). **Die drei Werte sind
 disjunkt.** Eine `ja`-Zeile trägt in der Spalte „offene Position" eine Begründung
 („keine — …"), wenn die Pflicht erfüllt ist, aber eine bewusste Abweichung gilt; eine
 `offen`-Zeile trägt dort die Positionsnummer. Die Tabelle ist ein **Zustand**, kein
-Auftrag. **Die sechs `offen`-Zeilen** (`build-verify`, `laravel`,
-`codegraph-project-setup`, `ui-review`, `generated-docs`, `ratchet-gates`) sind alle
+Auftrag. **Die fünf `offen`-Zeilen** (`build-verify`, `laravel`,
+`ui-review`, `generated-docs`, `ratchet-gates`) sind alle
 geprüft — `offen` heißt hier **nicht** „ungeprüft", sondern „geprüft, und die Pflicht ist
 nicht erfüllt".
 
@@ -143,8 +142,8 @@ gewinnt **ja** mit offener Position, nicht **nein**") — sie entscheidet zwisch
 > Die **Prüfung** selbst ist für **alle zwei** Skill-Verzeichnisse aus dieser Range
 > abgeschlossen; beide Zeilen sind entschieden. Eine **Lücke** ist **gemessen** und
 > steht als **Position** im Board (`AGENTS.todo.md`): 52 (`build-verify`), 53 (`laravel`),
-> 54 (`codegraph-project-setup`), 55 (`ui-review`), 56 (`generated-docs`), 57
-> (`ratchet-gates`) — alle **sechs** sind `offen`-Zeilen. Beides ist ein Log, kein
+> 55 (`ui-review`), 56 (`generated-docs`), 57
+> (`ratchet-gates`) — alle **fünf** sind `offen`-Zeilen. Beides ist ein Log, kein
 > Arbeitsauftrag.
 
 **Je Commit der Range, in der Reihenfolge der Range** — jeder Effekt am **jeweiligen
@@ -247,8 +246,8 @@ Eigenschaft* (alle **19** Zeilen der Tabelle tragen ein Verdikt aus den drei Wer
 die Handliste ist damit vollständig, nicht nur plausibel.
 
 **Nicht berührt (17)** — von der Range nicht angefasst, das Verdikt ist der unveränderte
-Bestand: `laravel` → **offen** (Position 53) · `codegraph-project-setup` → **offen**
-(Position 54) · `ui-review` → **offen** (Position 55) · `generated-docs` → **offen**
+Bestand: `laravel` → **offen** (Position 53) · `ui-review` → **offen** (Position 55) ·
+`generated-docs` → **offen**
 (Position 56) · `ratchet-gates` → **offen** (Position 57) · `docker-test-image`,
 `ghcr-visibility`, `github-ci-filters`, `node-deps`, `playwright-parallel`, `react-i18n`,
 `security-review`, `skills-marker` → **ja** · `permissions`, `tailscale-serve`,
@@ -304,7 +303,7 @@ gegen den Code") und — **nach der Umstellung unten** — Upstream
 Form `AGENTS.md:99-101` (Zero-Pre-existing-Failures-Policy) und — **nach der Umstellung
 unten** — Upstream `ratchet-gates/references/vocabulary.md`, Anker „**A finding needs an
 owner and a ticket**", und Upstream `ratchet-gates/SKILL.md`, Anker „an owner and a ticket
-per entry". Die dateiweisen Anker ohne Zeile (`.githooks/pre-commit`, `.codegraph/.gitignore`,
+per entry". Die dateiweisen Anker ohne Zeile (`.githooks/pre-commit`,
 `backend/AGENTS.md`, `backend/phpunit.xml`, `backend/composer.json`,
 `backend/config/permissions.php`, `frontend/package.json`, `frontend/tests/screenshots/`,
 `features/security/accepted-risks.md` (A1–A8)) wurden am committeten Stand **dieses
@@ -336,8 +335,7 @@ dem Zeilenumbruch).
 `.agents/rules/build-verify.md` → „it checks the **substance**, not the mechanical gates" ·
 `build-verify/SKILL.md` → „Fresh session per round", „every subagent dispatch in it is a
 fresh session" · `laravel/SKILL.md` → „one `FormRequest` per write endpoint", „Write
-endpoints validate via `FormRequest`" · `codegraph-project-setup/SKILL.md` → §1 „Project
-readiness == `codegraph init` + pre-commit hook" · `skills-marker/SKILL.md` → „im Zweifel
+endpoints validate via `FormRequest`" · `skills-marker/SKILL.md` → „im Zweifel
 gewinnt **ja** mit offener Position, nicht **nein**" ·
 `ratchet-gates/references/vocabulary.md` → „## Severity levels", „## Statuses", „The **count
 is the number of findings in the counting statuses**", „**A finding needs an owner and a
@@ -349,8 +347,7 @@ File:Line | Screenshot | Finding | Suggested fix |", „A verdict is only APPROV
 „carries an **id**, an **owner** and a", „A defect with a workaround" ·
 `generated-docs/SKILL.md` → „## Numbers in prose", „## Who owns the claim?", „## What is
 not generated — and why", „## The drift gate". Die im Board genannten **Abschnittsverweise**
-(`.agents/skills/laravel/references/backend-conventions.md` → Zeile „Validation";
-`codegraph-project-setup/SKILL.md` → §2.2, §2.3, §3) lösen ebenfalls auf.
+(`.agents/skills/laravel/references/backend-conventions.md` → Zeile „Validation") lösen ebenfalls auf.
 **Die drei Zitate, deren Zieldatei die Range geändert hat, sind neu gemessen** — die Range
 berührt `.agents/rules/build-verify.md` und `.agents/skills/build-verify/SKILL.md`; alle
 **drei** Anker dort treffen am Stand `33cbd00` je **1**-mal zu (gemessen am Vorgänger
@@ -407,10 +404,7 @@ dazwischen sind **begangen**: `820c140..5243791` berührte **5** Skill-Verzeichn
 unverändert im Widerspruch zur Upstream-Fassung, und die Upstream-Sätze selbst sind in
 dieser Range **unverändert** (die zitierten Anker „every subagent dispatch in it is a
 fresh session" und „Fresh session per round" stehen je **1**-mal am Stand `33cbd00`);
-53 — die Zahlen oben; 54 — `.codegraph/` trägt weiterhin **nur** `.gitignore` (`git
-ls-tree -r <stand> -- .codegraph/` → **1** Eintrag), `core.hooksPath` ist weiterhin
-**nicht** gesetzt (`git config --list --show-origin | grep -i hookspath` → keine Ausgabe),
-`.git/hooks/pre-commit` existiert weiterhin **nicht**; 55 — der Findings-Report in
+53 — die Zahlen oben; 55 — der Findings-Report in
 `AGENTS.md:293-295` führt unverändert die alte Vorlage (am committeten Stand dieses
 Commits gemessen; das Ziel ist durch `2e09608` nun eindeutig); 56 — kein Generator und
 kein Drift-Gate im Baum (`scripts/` ohne Doku-Werkzeug, **0** Dateien mit
@@ -420,11 +414,11 @@ Registereintrag (`git grep -ciE 'owner|ticket' <stand> -- features/security/acce
 Status `accepted` und den kanonischen Niveaus `low`/`medium`).
 
 **Regel-Drift (§5 Schritt 3) auf dieser Maschine: kein Befund, aber eine geänderte
-Regeldatei.** Die globale `~/.config/opencode/AGENTS.md` besteht aus **vier** Blöcken
-(`## CodeGraph` L2, `## Grundsätze` L12, `## Always-on rules` L23, `## Dieser Host (code-dev)`
+Regeldatei.** Die globale `~/.config/opencode/AGENTS.md` besteht aus **drei** Blöcken
+(`## Grundsätze` L12, `## Always-on rules` L23, `## Dieser Host (code-dev)`
 L29) — **eine** Regel daraus ist aus `.agents/rules/` eingebettet: die Frage-Regel aus
-`.agents/rules/ask.md`. Die anderen drei Blöcke haben eigene Quellen (CodeGraph-Setup,
-allgemeine Projekt-Grundsätze, Host-Beschreibung) und sind **keine**
+`.agents/rules/ask.md`. Die anderen zwei Blöcke haben eigene Quellen (allgemeine
+Projekt-Grundsätze, Host-Beschreibung) und sind **keine**
 `.agents/rules/`-Einbettung. In dieser Range ist **eine** Regeldatei geändert:
 `.agents/rules/build-verify.md` (zwei Commits: `e559a39` — Regel 4 + der Absatz nach den
 Regeln, die Pfad-Commit-Klausel, ihre Bindung in einem geteilten Baum und der Satz, dass sie
