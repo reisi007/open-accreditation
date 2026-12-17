@@ -109,8 +109,6 @@ dist
 
 # --------------------------------------------------------------------------
 # 6) Editor-, OS- und lokale Tooling-Reste
-#    `.codegraph` (≈ 29 MB) ist ein lokaler Code-Index, kein Build-Input
-#    (versioniert ist davon nur `.codegraph/.gitignore`).
 # --------------------------------------------------------------------------
 **/.DS_Store
 **/._*
@@ -120,7 +118,6 @@ desktop.ini
 .vscode
 *.iml
 **/.run
-.codegraph
 
 # ==========================================================================
 # BEWUSST NICHT AUSGESCHLOSSEN (nicht vergessen zu prüfen, wenn hier

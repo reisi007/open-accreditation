@@ -26,7 +26,7 @@
 # ANFORDERUNG AN DEN BUILD-CONTEXT (Prod-Rolle): Kontext ist der REPO-ROOT.
 # Im Root liegt eine `.dockerignore` (Stand WP-5-D1), die genau das ausfiltert,
 # was der Build nicht liest: `frontend/node_modules` (256 MB), `backend/vendor`
-# (103 MB), `.git`, `.codegraph`, `backend/storage`, Test-/Build-Artefakte und
+# (103 MB), `.git`, `backend/storage`, Test-/Build-Artefakte und
 # `.env*`. GEMESSEN (Docker 29.5.3 / BuildKit 0.30, linux/arm64) sinkt der
 # wirklich an den Builder gesendete Kontext dadurch von 359,7 MB auf 4,1 MB
 # (materialisierter Kontextinhalt: 441 MB / 31.407 Dateien -> 5,2 MB / 519).
