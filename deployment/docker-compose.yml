@@ -139,6 +139,7 @@ services:
       driver: "json-file"
       options:
         max-size: "10m"
+        max-file: "3"
     environment:
       # Keine Default-Werte (R-D8): Prod-Credentials sind Pflicht. Für die
       # lokale Arbeit liefert `deployment/dev.env` die Werte via
@@ -183,6 +184,7 @@ services:
       driver: "json-file"
       options:
         max-size: "10m"
+        max-file: "3"
     ports:
       # WP-5-d: wie `db` auf Loopback binden. Ohne Host-IP publiziert Docker
       # auf 0.0.0.0 — die Mail-UI war damit im gesamten Host-Netz erreichbar.
@@ -353,6 +355,11 @@ services:
         APP_SOURCE: "1"
     container_name: accreditation_backend
     restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
     working_dir: /var/www/html
     environment:
       # R-D8: KEIN Default. Der alte Default
