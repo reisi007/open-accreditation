@@ -533,18 +533,13 @@ test.describe('Admin: Tote Briefe (DLQ)', () => {
         const back = main.getByRole('button', { name: 'Zurück auf Seite 1' });
         await expect(back).toBeVisible();
 
-        // The way out really requests page 1 again — "the button exists" is not
-        // "the button goes somewhere". A plain `let` and no typed array, because
-        // this directory is linted as plain ES2020 (see `eslint.config.js`).
-        let requestedPageOne = false;
-        page.on('request', (req) => {
-            const url = new URL(req.url());
-            if (url.pathname.endsWith('/api/admin/failed-mails') && url.searchParams.get('page') === '1') {
-                requestedPageOne = true;
-            }
-        });
+        // The way out really returns the admin to page 1 — "the button exists"
+        // is not "the button goes somewhere". Assert the visible page-1 state
+        // (counter and rows), NOT a new `page=1` network request: SWR's cache
+        // key includes the page, so a quick return to page 1 can be served from
+        // cache within its default 2 s deduping window without any GET.
         await back.click();
-        await expect.poll(() => requestedPageOne).toBe(true);
+        await expect(main.getByText('Seite 1 von 21')).toBeVisible();
         await expect(main.getByRole('row', { name: new RegExp('e2e-dlq-ceil-p1-0@') })).toBeVisible();
     });
 
